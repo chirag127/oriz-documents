@@ -7,12 +7,18 @@ import encrypt from './content/encrypt';
 import extractImages from './content/extract-images';
 import extractPages from './content/extract-pages';
 import extractText from './content/extract-text';
+import fillForms from './content/fill-forms';
 import imagesToPdf from './content/images-to-pdf';
 import merge from './content/merge';
+import ocrFields from './content/ocr-fields';
 import pdfToImages from './content/pdf-to-images';
+import redact from './content/redact';
 import reorder from './content/reorder';
 import rotate from './content/rotate';
+import sign from './content/sign';
 import split from './content/split';
+import summarize from './content/summarize';
+import watermark from './content/watermark';
 
 export type PdfToolSlug =
   | 'merge'
@@ -26,10 +32,16 @@ export type PdfToolSlug =
   | 'extract-pages'
   | 'extract-text'
   | 'extract-images'
+  | 'sign'
+  | 'fill-forms'
+  | 'redact'
+  | 'watermark'
+  | 'ocr-fields'
+  | 'summarize'
   | 'encrypt'
   | 'decrypt';
 
-export type PdfToolGroup = 'organize' | 'optimize' | 'convert' | 'extract' | 'security';
+export type PdfToolGroup = 'organize' | 'edit' | 'optimize' | 'convert' | 'extract' | 'security';
 
 export type PdfToolIcon =
   | 'layers'
@@ -44,7 +56,13 @@ export type PdfToolIcon =
   | 'file-text'
   | 'images'
   | 'lock'
-  | 'unlock';
+  | 'unlock'
+  | 'signature'
+  | 'form'
+  | 'redact'
+  | 'stamp'
+  | 'scan'
+  | 'sparkles';
 
 export interface PdfToolDef {
   readonly slug: PdfToolSlug;
@@ -63,9 +81,10 @@ export interface PdfToolDef {
 
 export const PDF_GROUPS: readonly { readonly id: PdfToolGroup; readonly label: string }[] = [
   { id: 'organize', label: 'Organize pages' },
+  { id: 'edit', label: 'Edit and sign' },
   { id: 'optimize', label: 'Optimize' },
   { id: 'convert', label: 'Convert' },
-  { id: 'extract', label: 'Extract' },
+  { id: 'extract', label: 'Extract and read' },
   { id: 'security', label: 'Security' },
 ];
 
@@ -76,11 +95,17 @@ export const PDF_TOOLS: readonly PdfToolDef[] = [
   reorder,
   deletePages,
   extractPages,
+  sign,
+  fillForms,
+  redact,
+  watermark,
   compress,
   pdfToImages,
   imagesToPdf,
   extractText,
   extractImages,
+  ocrFields,
+  summarize,
   encrypt,
   decrypt,
 ];

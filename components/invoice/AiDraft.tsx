@@ -1,113 +1,122 @@
 'use client';
 
-import { LoaderCircleIcon, SparklesIcon } from 'lucide-react';
-import { useState } from 'react';
+import { ListPlusIcon, SparklesIcon } from 'lucide-react';
+import { useId, useState } from 'react';
+import { LazyAiAssist } from '@/components/ai/LazyAiAssist';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-
-export type DraftKind = 'terms' | 'item';
+import { type DraftLine, parseDraftLines } from '@/lib/invoice/draft';
 
 interface AiDraftProps {
-  /** Short context describing what the invoice is for. */
+  /** Adds the AI-suggested line items to the invoice. Totals are always computed in code. */
+  readonly onAddLines: (lines: readonly DraftLine[]) => void;
+  /** Fills the payment terms field. */
+  readonly onTerms: (text: string) => void;
+  /** Short context for the terms draft. */
   readonly context: string;
-  /** Called with generated text and target kind when the user accepts it. */
-  readonly onAccept: (text: string, kind: DraftKind) => void;
 }
 
-/**
- * Optional AI polish. Dynamically imports @/lib/ai only when triggered so no
- * AI bundle touches first paint, and degrades cleanly when AI is unavailable.
- */
-export function AiDraft({ context, onAccept }: AiDraftProps) {
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState('');
-  const [draft, setDraft] = useState('');
-  const [activeKind, setActiveKind] = useState<DraftKind>('terms');
+const LINES_INSTRUCTION =
+  'You turn a plain description of work or goods into invoice line items. ' +
+  'Return only a JSON array like [{"description":"Logo design","qty":1,"rate":15000,"hsn":"998391"}]. ' +
+  'Use Indian SAC codes for services and HSN codes for goods when you know them, otherwise "". ' +
+  'Use numbers for qty and rate. No markdown, no comments.';
 
-  async function run(kind: DraftKind) {
-    setBusy(true);
-    setErr('');
-    setDraft('');
-    setActiveKind(kind);
-    try {
-      const { complete } = await import('@/lib/ai');
-      const desc = context.trim() || 'a general professional service';
-      const prompt =
-        kind === 'terms'
-          ? `Write concise, professional invoice payment-terms and scope-of-work notes for: ${desc}. 2-4 short sentences. Include payment window and late-fee note. Plain text, no markdown, no preamble.`
-          : `Suggest one clear, professional invoice line-item description for: ${desc}. Under 12 words. Plain text only, no quotes, no preamble.`;
-      const text = await complete(prompt, {
-        system:
-          'You are a precise invoicing assistant. Output only the requested text. Never add commentary.',
-      });
-      setDraft(text.trim());
-    } catch {
-      setErr(
-        'AI drafting is unavailable right now. Type your text manually; every invoice feature works without AI.',
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
+const TERMS_INSTRUCTION =
+  'Write concise, professional invoice payment terms for the described work: 2 to 3 short sentences ' +
+  'with a payment window and a late-fee note. Plain text only.';
+
+/** Optional AI: line items from a description, and payment terms. Uses the oz-ai client-side chain. */
+export function AiDraft({ onAddLines, onTerms, context }: AiDraftProps) {
+  const descId = useId();
+  const [description, setDescription] = useState('');
+  const [raw, setRaw] = useState('');
+  const [error, setError] = useState('');
+  const parsed = raw ? parseDraftLines(raw) : [];
 
   return (
     <div className="no-print space-y-3 rounded-lg border bg-muted/40 p-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-foreground">
-          <SparklesIcon className="size-3.5" aria-hidden="true" />
-          AI draft
-        </span>
-        <Button type="button" variant="outline" size="sm" onClick={() => run('terms')} disabled={busy}>
-          Draft terms / scope
-        </Button>
-        <Button type="button" variant="outline" size="sm" onClick={() => run('item')} disabled={busy}>
-          Suggest line wording
-        </Button>
-        {busy && (
-          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite">
-            <LoaderCircleIcon className="size-3.5 animate-spin" aria-hidden="true" />
-            Thinking...
-          </span>
-        )}
+      <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-foreground">
+        <SparklesIcon className="size-3.5" aria-hidden="true" />
+        Invoice from a description (AI)
+      </p>
+      <div className="grid gap-1.5">
+        <Label htmlFor={descId}>Describe what you are billing for</Label>
+        <Textarea
+          id={descId}
+          rows={2}
+          value={description}
+          placeholder="For example: 3 days of React development at 12000 per day and one logo design for 15000"
+          onChange={(e) => setDescription(e.target.value)}
+        />
       </div>
-
-      {err && (
-        <Alert variant="destructive">
-          <AlertDescription>{err}</AlertDescription>
-        </Alert>
-      )}
-
-      {draft && (
+      <div className="flex flex-wrap items-center gap-2">
+        <LazyAiAssist
+          label="Draft line items"
+          instruction={LINES_INSTRUCTION}
+          value={description}
+          onFill={(text) => {
+            setRaw(text);
+            setError('');
+          }}
+        />
+        <LazyAiAssist
+          label="Draft payment terms"
+          instruction={TERMS_INSTRUCTION}
+          value={description.trim() || context}
+          onFill={onTerms}
+        />
+      </div>
+      {raw && (
         <div className="space-y-2">
-          <Label htmlFor="ai-draft-output" className="text-xs text-muted-foreground">
-            {activeKind === 'terms' ? 'Suggested payment terms' : 'Suggested line item description'}
-          </Label>
-          <Textarea
-            id="ai-draft-output"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            rows={3}
-            className="bg-background"
-          />
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => {
-                onAccept(draft, activeKind);
-                setDraft('');
-              }}
-            >
-              {activeKind === 'terms' ? 'Use as payment terms' : 'Use as line item'}
-            </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={() => setDraft('')}>
-              Discard
-            </Button>
-          </div>
+          {parsed.length > 0 ? (
+            <ul className="space-y-1 text-sm">
+              {parsed.map((line, index) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: draft lines are transient and unkeyed
+                <li key={index} className="flex justify-between gap-3 rounded bg-background px-2 py-1">
+                  <span>
+                    {line.description}
+                    {line.hsn && (
+                      <span className="ml-1 font-mono text-xs text-muted-foreground">{line.hsn}</span>
+                    )}
+                  </span>
+                  <span className="font-mono tabular-nums">
+                    {line.qty} x {line.rate}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">Waiting for line items...</p>
+          )}
+          <Button
+            type="button"
+            size="sm"
+            disabled={parsed.length === 0}
+            onClick={() => {
+              if (parsed.length === 0) {
+                setError('The AI answer had no usable line items. Edit the description and try again.');
+                return;
+              }
+              onAddLines(parsed);
+              setRaw('');
+            }}
+          >
+            <ListPlusIcon aria-hidden="true" />
+            Add {parsed.length} line{parsed.length === 1 ? '' : 's'}
+          </Button>
         </div>
       )}
+      {error && (
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+      <p className="text-xs text-muted-foreground">
+        Check every line before you send the invoice. Totals and tax are calculated by the app, not the AI.
+      </p>
     </div>
   );
 }

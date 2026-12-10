@@ -7,7 +7,7 @@ import { buildPageMetadata, SITE } from '@/lib/seo';
 export const metadata: Metadata = buildPageMetadata({
   title: SITE.name,
   description:
-    'Free document tools that run in your browser: 13 PDF tools, an invoice generator and an ATS-friendly resume builder. No upload, no sign-up.',
+    'Free document tools that run in your browser: 19 PDF tools, a GST invoice generator and an ATS-friendly resume builder. No upload, no sign-up.',
   pathname: '/',
 });
 
@@ -15,19 +15,19 @@ const APPS = [
   {
     href: '/pdf/',
     name: 'PDF tools',
-    text: 'Merge, split, rotate, compress, convert, protect and unlock PDFs.',
+    text: 'Merge, split, sign, fill forms, redact, number, watermark, OCR, summarize and protect PDFs.',
     Icon: FileTextIcon,
   },
   {
     href: '/invoice/',
     name: 'Invoice generator',
-    text: 'GST-ready invoices and receipts with print to PDF.',
+    text: 'GST invoices with GSTIN check, HSN/SAC lookup, UPI QR and print to PDF.',
     Icon: ReceiptIcon,
   },
   {
     href: '/resume/',
     name: 'Resume builder',
-    text: 'ATS-clean resume with live preview, templates and a job-match check.',
+    text: 'ATS-clean resume with live preview, ATS keyword match and a cover letter draft.',
     Icon: UserRoundIcon,
   },
 ] as const;

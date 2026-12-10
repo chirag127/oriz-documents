@@ -63,5 +63,23 @@ if (bad.length > 0) {
   console.error(`Unprefixed /_next/ URLs in: ${bad.join(', ')}`);
   process.exit(1);
 }
-console.log(`postbuild: flattened ${flattened} RSC segment files.`);
+function countFiles(dir: string): number {
+  let total = 0;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    total += entry.isDirectory() ? countFiles(full) : 1;
+  }
+  return total;
+}
+
+const MAX_STATIC_FILES = 19_000;
+const totalFiles = countFiles(out);
+if (totalFiles > MAX_STATIC_FILES) {
+  console.error(
+    `Output file count ${totalFiles} exceeds Cloudflare Workers safety limit (${MAX_STATIC_FILES}).`,
+  );
+  process.exit(1);
+}
+
+console.log(`postbuild: flattened ${flattened} RSC segment files; ${totalFiles} total files in out/.`);
 console.log('postbuild: assets under out/_documents/_next, no unprefixed /_next/ URLs.');

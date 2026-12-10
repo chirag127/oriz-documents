@@ -44,8 +44,10 @@ export default function PrivacyPage() {
         <section className="space-y-2">
           <h2 className="text-xl font-semibold">Optional AI drafting</h2>
           <p>
-            Some features can draft text with AI when you press an AI button. Only the short text you choose
-            to send is sent to the AI provider. Files are never sent. The tools work fully without AI.
+            Some features can draft text with AI when you press an AI button. You are asked once per device
+            before any AI call. Only the text needed for that request is sent, to the AI service chosen in
+            Settings (or to an on-device model). Files are never sent. OCR runs on your device. The tools work
+            fully without AI.
           </p>
         </section>
 

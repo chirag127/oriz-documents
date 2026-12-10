@@ -40,7 +40,7 @@ generated:
 
 ## SEO
 
-- `app/sitemap.ts` (force-static) lists `/`, `/pdf/`, the 13 tool pages, `/invoice/`, `/resume/` and `/privacy/` on `https://oriz.in`.
+- `app/sitemap.ts` (force-static) lists `/`, `/pdf/`, the 19 tool pages, `/invoice/`, `/resume/` and `/privacy/` on `https://oriz.in`.
 - `public/robots.txt` allows all crawlers and points to `https://oriz.in/sitemap.xml`.
 
 ## Phase A shell, phase B kit
@@ -48,4 +48,5 @@ generated:
 - The shell is `@chirag127/layout` (oriz-kit), installed from `vendor/chirag127-layout-0.1.0.tgz`. `components/shell/SiteShell.tsx` builds the sidebar nav (PDF groups, Invoice, Resume) from `lib/pdf/registry.ts` on the server and passes it to the client wrapper `DocsShell.tsx`.
 - The header shows the global oriz.in sections; the sidebar is hidden below 1024px, where a drawer opens from the header menu button. Header and sidebar are not sticky.
 - The main element id is `main-content`; the invoice and resume print CSS target it. Print hides the kit header, sidebar and footer through `.oriz-shell` rules in `app/globals.css`.
-- `lib/seo.ts` and `lib/ai.ts` are still local modules, to be replaced by `@chirag127/seo` and `@chirag127/oz-ai` with the same page imports.
+- `lib/seo.ts` is still local. `lib/ai.ts` wraps the shared `@chirag127/ai-settings` store and `@chirag127/oz-ai` client (`getSharedAiClient`); tests can still inject an adapter with `setAiAdapter`.
+- `wrangler.jsonc` is assets only with `run_worker_first: false`. There is no `assets.base_path` because this app has no Next.js basePath.

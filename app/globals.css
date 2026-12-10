@@ -1,8 +1,10 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-/* Shell components from oriz-kit (@chirag127/layout) ship as built JS; let Tailwind scan them. */
+/* Shell and AI UI components from oriz-kit ship as built JS; let Tailwind scan them. */
 @source "../node_modules/@chirag127/layout/dist";
+@source "../node_modules/@chirag127/ai-settings/dist";
+@source "../node_modules/@chirag127/oz-ai/dist";
 
 @custom-variant dark (&:is(.dark *));
 

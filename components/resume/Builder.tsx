@@ -5,17 +5,15 @@ import {
   ArrowUpIcon,
   DownloadIcon,
   FileTextIcon,
-  LoaderCircleIcon,
   MinusIcon,
   PlusIcon,
   PrinterIcon,
   RotateCcwIcon,
-  SparklesIcon,
   Trash2Icon,
   UploadIcon,
-  WandSparklesIcon,
 } from 'lucide-react';
 import { type ChangeEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { LazyAiAssist } from '@/components/ai/LazyAiAssist';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
@@ -59,13 +57,12 @@ import { AiPanel } from './AiPanel';
 import { ResumePreview } from './ResumePreview';
 import './resume-print.css';
 
-type AiKind = 'rewrite' | 'tailor';
-interface AiState {
-  readonly key: string;
-  readonly busy: boolean;
-  readonly error: string;
-}
-const AI_IDLE: AiState = { key: '', busy: false, error: '' };
+const REWRITE_INSTRUCTION =
+  'Rewrite this resume bullet to be stronger: start with an action verb, keep it truthful, quantify impact where the text allows, one line, plain ATS-friendly wording.';
+const TAILOR_INSTRUCTION =
+  'Rewrite the resume bullet so it aligns with the job description, weaving in relevant keywords truthfully. Return only the rewritten bullet, one line.';
+const SUMMARY_INSTRUCTION =
+  'Write a 2 to 3 sentence professional resume summary from these details. No first person. Quantify where the text allows. Plain text.';
 
 /** Trigger a browser download for a Blob. */
 function downloadBlob(blob: Blob, name: string): void {
@@ -85,7 +82,6 @@ export function Builder() {
   const [saved, setSaved] = useState(true);
   const [hydrated, setHydrated] = useState(false);
   const [jd, setJd] = useState('');
-  const [ai, setAi] = useState<AiState>(AI_IDLE);
   const [notice, setNotice] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
   const fileInputId = useId();
@@ -153,33 +149,18 @@ export function Builder() {
     }
   };
 
-  // ---- AI (lazy import keeps it off the initial bundle) ----
+  // ---- AI: LazyAiAssist loads @chirag127/ai-settings + oz-ai only when rendered on the client ----
   const hasJd = jd.trim().length > 0;
-  const runBulletAi = async (key: string, current: string, kind: AiKind, apply: (out: string) => void) => {
-    if (!current.trim()) return;
-    setAi({ key, busy: true, error: '' });
-    try {
-      const mod = await import('@/lib/resume/ai');
-      const out = kind === 'tailor' ? await mod.tailorBullet(current, jd) : await mod.rewriteBullet(current);
-      if (out) apply(out);
-      setAi(AI_IDLE);
-    } catch {
-      setAi({ key, busy: false, error: 'AI is not available right now. Your text is unchanged.' });
-    }
-  };
-  const runSummaryAi = async () => {
-    const bullets = data.experience.flatMap((e) => e.bullets).filter((b) => b.trim());
-    if (!data.basics.title.trim() && bullets.length === 0) return;
-    setAi({ key: 'summary', busy: true, error: '' });
-    try {
-      const mod = await import('@/lib/resume/ai');
-      const out = await mod.draftSummary(data.basics.title || 'professional', bullets);
-      if (out) update((d) => setBasic(d, 'summary', out));
-      setAi(AI_IDLE);
-    } catch {
-      setAi({ key: 'summary', busy: false, error: 'AI is not available right now. Your text is unchanged.' });
-    }
-  };
+  const summaryInput = [
+    data.basics.title && `Title: ${data.basics.title}`,
+    ...data.experience
+      .flatMap((e) => e.bullets)
+      .filter((b) => b.trim())
+      .slice(0, 6)
+      .map((b) => `- ${b}`),
+  ]
+    .filter(Boolean)
+    .join('\n');
 
   const basicField = (label: string, k: keyof ResumeBasics, type = 'text', autoComplete?: string) => (
     <Field
@@ -266,24 +247,12 @@ export function Builder() {
             placeholder="Two or three sentences: who you are, your edge, and your measured impact."
           />
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={ai.busy || (!data.basics.title.trim() && data.experience.length === 0)}
-              onClick={() => void runSummaryAi()}
-            >
-              {ai.busy && ai.key === 'summary' ? (
-                <LoaderCircleIcon className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
-              ) : (
-                <SparklesIcon aria-hidden="true" />
-              )}
-              Draft summary with AI
-            </Button>
-            {ai.error && ai.key === 'summary' && (
-              <p role="alert" className="text-sm text-destructive">
-                {ai.error}
-              </p>
-            )}
+            <LazyAiAssist
+              label="Draft summary with AI"
+              instruction={SUMMARY_INSTRUCTION}
+              value={summaryInput}
+              onFill={(out) => update((d) => setBasic(d, 'summary', out))}
+            />
           </div>
         </FormSection>
 
@@ -352,53 +321,24 @@ export function Builder() {
                           rows={2}
                           placeholder="Led, shipped or cut something, with a number."
                         />
-                        <div className="flex flex-col gap-1">
-                          <Button
-                            variant="outline"
-                            size="xs"
-                            disabled={ai.busy || !b.trim()}
-                            onClick={() =>
-                              void runBulletAi(`${key}:rw`, b, 'rewrite', (out) =>
-                                editBullet('experience', e.id, i, out),
-                              )
+                        <div className="flex flex-col gap-1" data-bullet-key={key}>
+                          <LazyAiAssist
+                            label="Rewrite"
+                            instruction={REWRITE_INSTRUCTION}
+                            value={b}
+                            onFill={(out) => editBullet('experience', e.id, i, out)}
+                          />
+                          <LazyAiAssist
+                            label="Tailor"
+                            instruction={TAILOR_INSTRUCTION}
+                            value={
+                              hasJd && b.trim()
+                                ? `Job description:\n${jd.slice(0, 2000)}\n\nBullet:\n${b}`
+                                : ''
                             }
-                            aria-label={`Rewrite bullet ${n} stronger with AI`}
-                            title="Rewrite stronger with AI"
-                          >
-                            {ai.busy && ai.key === `${key}:rw` ? (
-                              <LoaderCircleIcon
-                                className="animate-spin motion-reduce:animate-none"
-                                aria-hidden="true"
-                              />
-                            ) : (
-                              <WandSparklesIcon aria-hidden="true" />
-                            )}
-                            Rewrite
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="xs"
-                            disabled={ai.busy || !b.trim() || !hasJd}
-                            onClick={() =>
-                              void runBulletAi(`${key}:t`, b, 'tailor', (out) =>
-                                editBullet('experience', e.id, i, out),
-                              )
-                            }
-                            aria-label={`Tailor bullet ${n} to the job description with AI`}
-                            title={
-                              hasJd ? 'Tailor to the pasted job description' : 'Paste a job description first'
-                            }
-                          >
-                            {ai.busy && ai.key === `${key}:t` ? (
-                              <LoaderCircleIcon
-                                className="animate-spin motion-reduce:animate-none"
-                                aria-hidden="true"
-                              />
-                            ) : (
-                              <SparklesIcon aria-hidden="true" />
-                            )}
-                            Tailor
-                          </Button>
+                            disabled={!hasJd}
+                            onFill={(out) => editBullet('experience', e.id, i, out)}
+                          />
                           <Button
                             variant="ghost"
                             size="xs"
@@ -412,11 +352,6 @@ export function Builder() {
                       </div>
                     );
                   })}
-                  {ai.error && ai.key.startsWith(`exp:${e.id}:`) && (
-                    <p role="alert" className="text-sm text-destructive">
-                      {ai.error}
-                    </p>
-                  )}
                   <div>
                     <Button
                       variant="ghost"

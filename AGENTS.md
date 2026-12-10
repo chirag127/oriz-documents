@@ -2,9 +2,9 @@
 
 Free document tools that run in the browser, all served from one domain:
 
-- `oriz.in/pdf/`: 13 PDF tools.
-- `oriz.in/invoice/`: an invoice generator.
-- `oriz.in/resume/`: an ATS resume builder.
+- `oriz.in/pdf/`: 19 PDF tools (including sign, fill forms, redact, page numbers and watermark, OCR to fields, summary and Q&A).
+- `oriz.in/invoice/`: a GST invoice generator (GSTIN check, HSN/SAC lookup, UPI QR, AI line items).
+- `oriz.in/resume/`: an ATS resume builder (keyword match, AI bullet rewrite, cover letter).
 
 Files never leave the device. Read `okf/index.md` first. It links the architecture, the commands and the decisions.
 
@@ -14,7 +14,8 @@ Files never leave the device. Read `okf/index.md` first. It links the architectu
 - The build runs through webpack (`next build --webpack`).
 - In production, assets live under `assetPrefix: '/_documents'`. `scripts/postbuild.ts` moves `out/_next` to `out/_documents/_next`.
 - React 19, Tailwind 4 and shadcn/ui with the default look. Lucide icons.
-- PDF work uses `@cantoo/pdf-lib`, `pdfjs-dist` and `@neslinesli93/qpdf-wasm`.
+- PDF work uses `@cantoo/pdf-lib`, `pdfjs-dist`, `@neslinesli93/qpdf-wasm` and `tesseract.js` (OCR). UPI QR uses `uqr`.
+- UI primitives use `@base-ui/react` (no radix-ui in this repo). AI uses vendored `@chirag127/oz-ai` and `@chirag127/ai-settings` through `components/ai/LazyAiAssist.tsx` (dynamic import, consent once per device).
 - PWA through Serwist 9.6.0. `app/sw.ts` is built to `/_documents/sw.js` and registered with scope `/`.
 - TypeScript strict, Biome, Vitest, Playwright. pnpm 12, Node 22.14 or newer (Node 26 locally).
 - The site is hosted as a Cloudflare Worker with static assets (`wrangler.jsonc`). Previews go to workers.dev only.
@@ -41,7 +42,8 @@ Each command exits non-zero on failure.
 
 - Keep every page at or under 220 KB of gzipped first-load JS. The method is described at the top of `scripts/check-budget.ts`.
 - Load heavy libraries (pdf-lib, pdf.js, qpdf) only with dynamic `import()` when a tool runs.
-- Never add a CDN. `scripts/copy-assets.ts` copies the pdf.js and qpdf files into `public/pdf/` before each build.
+- Never add a CDN. `scripts/copy-assets.ts` copies the pdf.js, qpdf and tesseract files into `public/pdf/` before each build.
+- `scripts/postbuild.ts` fails the build above 19,000 output files (Workers static asset limit).
 - Deploy only to `*.workers.dev`. Do not add `oriz.in` routes or DNS records.
 - Tool copy lives in `lib/pdf/content/<slug>.ts`. Sitemap, store listing and pages all read `lib/pdf/registry.ts`.
 - Store packaging steps are in `PWABUILDER.md`.

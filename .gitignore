@@ -9,6 +9,7 @@ out/
 !.env.example
 public/pdf/pdfjs/
 public/pdf/wasm/
+public/pdf/tesseract/
 public/_documents/sw.js
 public/_documents/sw.js.map
 public/_documents/swe-worker-*.js

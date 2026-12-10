@@ -18,6 +18,12 @@ const ALL_ROUTES = [
   '/pdf/extract-pages/',
   '/pdf/extract-text/',
   '/pdf/extract-images/',
+  '/pdf/sign/',
+  '/pdf/fill-forms/',
+  '/pdf/redact/',
+  '/pdf/watermark/',
+  '/pdf/ocr-fields/',
+  '/pdf/summarize/',
   '/pdf/encrypt/',
   '/pdf/decrypt/',
   '/invoice/',
@@ -197,5 +203,55 @@ test('resume flow: loads sample and renders ATS preview', async ({ page }) => {
   page.once('dialog', (dialog) => void dialog.accept());
   await page.getByRole('button', { name: 'Load sample' }).click();
   await expect(page.locator('#resume-print-root')).toContainText('Experience');
+  expect(errors).toEqual([]);
+});
+
+test('watermark flow: adds page numbers and a watermark', async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto('/pdf/watermark/');
+  await page.getByTestId('workspace-input').setInputFiles({
+    name: 'report.pdf',
+    mimeType: 'application/pdf',
+    buffer: await makePdf(3, 'Report'),
+  });
+  await expect(page.getByText('3 pages')).toBeVisible();
+  await page.getByLabel('Watermark text (leave empty for none)').fill('DRAFT');
+  const downloading = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download stamped PDF' }).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe('report-stamped.pdf');
+  const info = await readPdfInfo(await downloadBytes(download));
+  expect(info.pageCount).toBe(3);
+  expect(errors).toEqual([]);
+});
+
+test('sign flow: types a signature onto the last page', async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto('/pdf/sign/');
+  await page.getByTestId('workspace-input').setInputFiles({
+    name: 'contract.pdf',
+    mimeType: 'application/pdf',
+    buffer: await makePdf(2, 'Contract'),
+  });
+  await expect(page.getByText('2 pages')).toBeVisible();
+  await page.getByRole('button', { name: 'Type', exact: true }).click();
+  await page.getByLabel('Your name as signature').fill('Ada Lovelace');
+  const downloading = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download signed PDF' }).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe('contract-signed.pdf');
+  expect(errors).toEqual([]);
+});
+
+test('invoice flow: validates GSTIN, fills HSN rate and shows a UPI QR', async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto('/invoice/');
+  await page.locator('#f-gstin').fill('27AAPFU0939F1ZV');
+  await expect(page.locator('#f-gstin-hint')).toHaveText('Valid: Maharashtra');
+  await page.locator('input[id^="item-hsn-"]').first().fill('996511');
+  await expect(page.locator('input[id^="item-tax-"]').first()).toHaveValue('5');
+  await page.locator('#upi-id').fill('acme@okhdfcbank');
+  await expect(page.getByTestId('upi-qr')).toBeVisible();
+  await expect(page.locator('.invoice-sheet')).toContainText('HSN/SAC');
   expect(errors).toEqual([]);
 });

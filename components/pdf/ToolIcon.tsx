@@ -1,5 +1,6 @@
 import {
   ArrowUpDownIcon,
+  EyeOffIcon,
   FileImageIcon,
   FileOutputIcon,
   FilePlusIcon,
@@ -10,7 +11,12 @@ import {
   type LucideProps,
   Minimize2Icon,
   RotateCwIcon,
+  ScanTextIcon,
   ScissorsIcon,
+  SignatureIcon,
+  SparklesIcon,
+  StampIcon,
+  TextCursorInputIcon,
   Trash2Icon,
   UnlockIcon,
 } from 'lucide-react';
@@ -31,6 +37,12 @@ const ICONS: Record<PdfToolIcon, ComponentType<LucideProps>> = {
   images: ImagesIcon,
   lock: LockIcon,
   unlock: UnlockIcon,
+  signature: SignatureIcon,
+  form: TextCursorInputIcon,
+  redact: EyeOffIcon,
+  stamp: StampIcon,
+  scan: ScanTextIcon,
+  sparkles: SparklesIcon,
 };
 
 export function ToolIcon({ icon, className }: { readonly icon: PdfToolIcon; readonly className?: string }) {

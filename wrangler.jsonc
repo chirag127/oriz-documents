@@ -5,7 +5,10 @@
   "assets": {
     "directory": "./out",
     "not_found_handling": "404-page",
-    "html_handling": "auto-trailing-slash"
+    "html_handling": "auto-trailing-slash",
+    // Assets only: there is no Worker script, so nothing runs before the static files.
+    // No base_path: this app has no Next.js basePath (it serves /pdf/, /invoice/, /resume/ at the root).
+    "run_worker_first": false
   },
   // Preview on workers.dev only. No routes yet: oriz.in/pdf/*, /invoice/*, /resume/* and
   // /_documents/* attach later, after review.

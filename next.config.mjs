@@ -18,6 +18,12 @@ const PDF_SLUGS = [
   'extract-pages',
   'extract-text',
   'extract-images',
+  'sign',
+  'fill-forms',
+  'redact',
+  'watermark',
+  'ocr-fields',
+  'summarize',
   'encrypt',
   'decrypt',
 ];
@@ -29,7 +35,7 @@ const withSerwist = withSerwistInit({
   swDest: 'public/_documents/sw.js',
   register: false,
   disable: !isProd,
-  // Precache only small shell files from public/. pdf.js fonts/wasm and qpdf.wasm (about 6 MB)
+  // Precache only small shell files from public/. Heavy pdf.js, qpdf and tesseract assets
   // are cached at runtime the first time a tool needs them.
   globPublicPatterns: ['pdf/manifest.webmanifest', 'pdf/favicon.svg', 'pdf/icons/*.png'],
   additionalPrecacheEntries: PAGES.map((url) => ({ url, revision: BUILD_REVISION })),
@@ -50,13 +56,13 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  // radix-ui is an umbrella barrel; without this every page ships all of Radix (about 75 KB gzip).
+  // Optimize barrel packages so every page keeps first-load JS well below the 220 KB budget.
   experimental: {
-    optimizePackageImports: ['radix-ui', 'lucide-react'],
+    optimizePackageImports: ['@base-ui/react', 'radix-ui', 'lucide-react', '@chirag127/oz-ai', '@chirag127/ai-settings'],
   },
   webpack: (config, { isServer }) => {
     if (!isServer) {
-      // qpdf-wasm (Emscripten) references Node built-ins behind runtime checks.
+      // qpdf-wasm (Emscripten) and tesseract.js reference Node built-ins behind runtime checks.
       config.resolve.fallback = {
         ...config.resolve.fallback,
         fs: false,

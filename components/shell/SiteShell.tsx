@@ -8,6 +8,7 @@ import { DocsShell } from './DocsShell';
 
 const GROUP_TITLES: Record<PdfToolGroup, string> = {
   organize: 'Organize PDF',
+  edit: 'Edit and sign PDF',
   optimize: 'Optimize PDF',
   convert: 'Convert PDF',
   extract: 'Extract from PDF',

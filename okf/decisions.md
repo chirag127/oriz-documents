@@ -50,3 +50,12 @@ generated:
 - `scripts/postbuild.ts` flattens RSC segment files. Next.js 16 export writes `invoice/__next.invoice/__PAGE__.txt`, but the client requests `invoice/__next.invoice.__PAGE__.txt`. Without the fix every client navigation logged 404s.
 - Serwist precache is limited to the manifest, icons and the 18 HTML pages. The pdf.js fonts and wasm and `qpdf.wasm` (about 6 MB) are cached at runtime. A manifest transform turns Windows backslashes in public URLs into slashes.
 - Webpack builds the service worker, so `@serwist/next` is used. `@serwist/turbopack` was not tried.
+
+## Round 21 update (2026-12-11)
+
+- Kit tarballs re-vendored from `oriz-kit/.tarballs`: `@chirag127/layout` (header without AI section, settings gear), `@chirag127/oz-ai` 2.0.0 and `@chirag127/ai-settings` 0.1.0. `pnpm-workspace.yaml` overrides `@chirag127/oz-ai` to the vendored tarball because ai-settings depends on it and it is not on npm yet.
+- Local shadcn primitives moved from radix-ui to `@base-ui/react` 1.9.0 (`useRender` + `mergeProps` replace `asChild`).
+- AI runs only through `LazyAiAssist` (next/dynamic) so oz-ai stays out of first-load JS. Every AI feature has a no-AI path: TextRank summary, keyword passage search, regex field extraction, offline ATS keyword match.
+- Six new PDF tools: sign, fill forms, redact, page numbers and watermark, OCR to fields, summary and Q&A. Redaction rasterizes only the redacted pages so hidden text is removed, not covered.
+- OCR uses Tesseract.js 7 with LSTM cores and English `4.0.0_best_int` data served from `/pdf/tesseract/` (no CDN). It downloads only after the user selects Run OCR.
+- Invoice: GSTIN format + Mod-36 checksum, intra/inter-state hint, offline HSN/SAC table with GST rates, NPCI `upi://pay` QR via `uqr`.

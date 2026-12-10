@@ -1,12 +1,13 @@
 'use client';
 
-import { useId, useMemo } from 'react';
+import { useId, useMemo, useState } from 'react';
+import { LazyAiAssist } from '@/components/ai/LazyAiAssist';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { Textarea } from '@/components/ui/textarea';
-import { keywordGap, type ResumeData } from '@/lib/resume/resume';
+import { keywordGap, type ResumeData, resumeText } from '@/lib/resume/resume';
 
 interface AiPanelProps {
   readonly data: ResumeData;
@@ -19,6 +20,8 @@ export function AiPanel({ data, jobDescription, onJobDescriptionChange }: AiPane
   const headingId = useId();
   const jdId = useId();
   const hintId = useId();
+  const letterId = useId();
+  const [letter, setLetter] = useState('');
   const gap = useMemo(
     () => (jobDescription.trim() ? keywordGap(data, jobDescription) : null),
     [data, jobDescription],
@@ -29,7 +32,7 @@ export function AiPanel({ data, jobDescription, onJobDescriptionChange }: AiPane
       <Card>
         <CardHeader>
           <h2 id={headingId} className="text-lg font-semibold">
-            Job-match check
+            ATS keyword match and cover letter
           </h2>
           <CardDescription id={hintId}>
             Paste a job description. The keyword check runs at once, offline. Then use the Tailor button on
@@ -95,8 +98,38 @@ export function AiPanel({ data, jobDescription, onJobDescriptionChange }: AiPane
               )}
             </div>
           )}
+
+          <div className="grid gap-2 border-t pt-4">
+            <Label htmlFor={letterId}>Cover letter draft</Label>
+            <div className="flex flex-wrap items-center gap-2">
+              <LazyAiAssist
+                label="Draft cover letter with AI"
+                instruction={COVER_LETTER_INSTRUCTION}
+                value={coverLetterInput(data, jobDescription)}
+                onFill={setLetter}
+                showNotice
+              />
+            </div>
+            <Textarea
+              id={letterId}
+              value={letter}
+              onChange={(e) => setLetter(e.target.value)}
+              placeholder="Your cover letter appears here. Edit it before you send it."
+              rows={10}
+            />
+          </div>
         </CardContent>
       </Card>
     </section>
   );
+}
+
+const COVER_LETTER_INSTRUCTION =
+  'Write a concise, honest cover letter (180 to 250 words) for this candidate and job. ' +
+  'Use only facts from the resume. Three short paragraphs. No placeholders in brackets. Plain text.';
+
+function coverLetterInput(data: ResumeData, jobDescription: string): string {
+  const resume = resumeText(data).trim();
+  if (!resume) return '';
+  return `Candidate: ${data.basics.name || 'the candidate'}, ${data.basics.title}\nResume:\n${resume.slice(0, 4000)}\n\nJob description:\n${jobDescription.slice(0, 3000) || '(none given: write a general letter for the headline role)'}`;
 }

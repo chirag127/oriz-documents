@@ -10,6 +10,7 @@ import {
   lineAmount,
   type Party,
 } from '@/lib/invoice/invoice';
+import { renderUpiQrSvg } from '@/lib/invoice/upi';
 
 export interface ReceiptProps {
   readonly from: Party;
@@ -24,6 +25,16 @@ export function Receipt({ from, to, items, meta, ref }: ReceiptProps) {
   const cur = meta.currency;
   const money = (n: number) => formatMoney(n, cur);
   const isGst = meta.gstMode !== 'none';
+  const showHsn = items.some((it) => (it.hsn ?? '').trim() !== '');
+  const upi =
+    cur === 'INR' && meta.upiId
+      ? renderUpiQrSvg({
+          upiId: meta.upiId,
+          payeeName: from.name,
+          amount: t.grandTotal,
+          invoiceNumber: meta.number,
+        })
+      : null;
 
   return (
     <article
@@ -119,6 +130,14 @@ export function Receipt({ from, to, items, meta, ref }: ReceiptProps) {
               >
                 Description
               </th>
+              {showHsn && (
+                <th
+                  scope="col"
+                  className="px-2.5 py-2 text-left text-[11px] font-semibold uppercase tracking-wider"
+                >
+                  HSN/SAC
+                </th>
+              )}
               <th
                 scope="col"
                 className="px-2.5 py-2 text-right text-[11px] font-semibold uppercase tracking-wider"
@@ -151,7 +170,7 @@ export function Receipt({ from, to, items, meta, ref }: ReceiptProps) {
             {items.length === 0 && (
               <tr data-print-border className="border-b border-border">
                 <td
-                  colSpan={isGst ? 5 : 4}
+                  colSpan={(isGst ? 5 : 4) + (showHsn ? 1 : 0)}
                   data-print-muted
                   className="px-2.5 py-3 text-left italic text-muted-foreground"
                 >
@@ -171,6 +190,7 @@ export function Receipt({ from, to, items, meta, ref }: ReceiptProps) {
                 >
                   {it.description || 'Item'}
                 </td>
+                {showHsn && <td className="px-2.5 py-2 text-left font-mono text-xs">{it.hsn}</td>}
                 <td className="px-2.5 py-2 text-right font-mono tabular-nums">{it.qty}</td>
                 <td className="px-2.5 py-2 text-right font-mono tabular-nums">{money(it.rate)}</td>
                 {isGst && <td className="px-2.5 py-2 text-right font-mono tabular-nums">{it.taxPct}%</td>}
@@ -304,6 +324,22 @@ export function Receipt({ from, to, items, meta, ref }: ReceiptProps) {
           <p data-print-muted className="mt-2 text-xs italic text-muted-foreground">
             {amountToWords(t.grandTotal, cur)}
           </p>
+          {upi && (
+            <figure className="mt-4 flex items-center gap-3" data-testid="upi-qr">
+              <span
+                className="block size-24 shrink-0 bg-white p-1 [&>svg]:size-full"
+                role="img"
+                aria-label={`UPI payment QR code for ${money(t.grandTotal)} to ${meta.upiId}`}
+                // biome-ignore lint/security/noDangerouslySetInnerHtml: SVG generated locally by uqr from validated input
+                dangerouslySetInnerHTML={{ __html: upi.svg }}
+              />
+              <figcaption className="text-xs text-muted-foreground">
+                Scan with any UPI app to pay
+                <br />
+                <span className="font-mono text-foreground">{meta.upiId}</span>
+              </figcaption>
+            </figure>
+          )}
         </div>
       </div>
 

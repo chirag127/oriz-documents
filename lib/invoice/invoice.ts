@@ -14,6 +14,7 @@ export interface LineItem {
   qty: number;
   rate: number;
   taxPct: number; // per-line GST/tax rate %
+  hsn?: string; // HSN (goods) or SAC (services) code
 }
 
 export interface Party {
@@ -35,6 +36,7 @@ export interface InvoiceMeta {
   discountPct: number;
   shipping: number;
   gstMode: GstMode; // none | CGST+SGST | IGST
+  upiId?: string; // payee UPI ID for the payment QR
 }
 
 export interface InvoiceDoc {
@@ -274,7 +276,7 @@ export function uid(): string {
 }
 
 export function blankItem(id?: string): LineItem {
-  return { id: id ?? uid(), description: '', qty: 1, rate: 0, taxPct: 18 };
+  return { id: id ?? uid(), description: '', qty: 1, rate: 0, taxPct: 18, hsn: '' };
 }
 
 export function emptyParty(): Party {
@@ -310,6 +312,7 @@ export function createInitialDoc(): InvoiceDoc {
       discountPct: 0,
       shipping: 0,
       gstMode: 'intra',
+      upiId: '',
     },
   };
 }
@@ -366,6 +369,7 @@ function sanitizeLineItem(raw: unknown, index: number): LineItem | null {
     qty: Math.max(0, num(raw.qty, 1)),
     rate: Math.max(0, num(raw.rate, 0)),
     taxPct: clampPct(num(raw.taxPct, 18)),
+    hsn: str(raw.hsn).slice(0, 12),
   };
 }
 
@@ -399,6 +403,7 @@ export function validateInvoiceDoc(value: unknown): InvoiceDoc | null {
       discountPct: clampPct(num(rawMeta.discountPct, 0)),
       shipping: Math.max(0, num(rawMeta.shipping, 0)),
       gstMode: sanitizeGstMode(rawMeta.gstMode),
+      upiId: str(rawMeta.upiId).slice(0, 80),
     },
   };
 }

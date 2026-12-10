@@ -86,7 +86,7 @@ if (shortDescription.length > LIMITS.short) {
 if (fullDescription.length > LIMITS.full) {
   errors.push(`Full description is ${fullDescription.length} chars (max ${LIMITS.full}).`);
 }
-if (PDF_TOOLS.length !== 13) errors.push(`Expected 13 PDF tools, found ${PDF_TOOLS.length}.`);
+if (PDF_TOOLS.length !== 19) errors.push(`Expected 19 PDF tools, found ${PDF_TOOLS.length}.`);
 const placeholders = PDF_TOOLS.filter((tool) => /\bTODO\b/.test(`${tool.name} ${tool.tagline}`));
 if (placeholders.length > 0) {
   errors.push(`Placeholder copy in lib/pdf/content/: ${placeholders.map((tool) => tool.slug).join(', ')}.`);

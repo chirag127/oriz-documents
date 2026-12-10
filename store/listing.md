@@ -21,23 +21,29 @@ Free PDF tools, invoice maker and ATS resume builder. Files stay on your device.
 
 ## Full description
 
-Plain text. Length: 1871 of 4000 characters.
+Plain text. Length: 2401 of 4000 characters.
 
 ```text
 Oriz Documents is a free set of document tools that runs in your browser. Edit PDF files, make invoices and build a resume without uploading anything.
 
-PDF tools (13):
+PDF tools (19):
 - Merge PDF: Combine multiple PDF files into one document in any order.
 - Split PDF: Extract page ranges, split every page, or divide into equal chunks.
 - Rotate PDF: Turn all pages or single pages of a PDF by 90 or 180 degrees.
 - Reorder PDF pages: Change the order of pages in a PDF and save a new copy.
 - Delete PDF pages: Remove pages you do not need from a PDF.
 - Extract PDF pages: Save chosen pages of a PDF as a new, smaller PDF.
+- Sign PDF: Draw, type or upload your signature and place it on any page.
+- Fill PDF forms: Fill in PDF form fields or type text onto flat PDFs.
+- Redact PDF: Black out text permanently: search words, emails, PAN or phone numbers.
+- Page numbers and watermark: Add page numbers, a text watermark, or both, to every page.
 - Compress PDF: Shrink PDF size with lossless cleanup or strong image re-compression.
 - PDF to Images: Render PDF pages to PNG, JPEG, or WebP images at up to 2x scale.
 - Images to PDF: Turn JPG, PNG, and WebP photos or scans into one clean PDF.
 - Extract text from PDF: Copy the text of a PDF into plain text you can edit and save.
 - Extract images from PDF: Save the photos and pictures inside a PDF as image files.
+- Scanned PDF to fields (OCR): Read scanned PDFs with OCR and pull out GSTIN, PAN, IFSC, dates and amounts.
+- Summarize PDF and ask questions: Get an instant offline summary, then ask questions about the PDF.
 - Protect PDF: Add a password to a PDF with strong AES-256 encryption.
 - Unlock PDF: Remove the password from a PDF you are allowed to open.
 
@@ -67,11 +73,17 @@ Privacy policy: https://oriz.in/privacy/
 - Reorder PDF pages: Change the order of pages in a PDF and save a new copy.
 - Delete PDF pages: Remove pages you do not need from a PDF.
 - Extract PDF pages: Save chosen pages of a PDF as a new, smaller PDF.
+- Sign PDF: Draw, type or upload your signature and place it on any page.
+- Fill PDF forms: Fill in PDF form fields or type text onto flat PDFs.
+- Redact PDF: Black out text permanently: search words, emails, PAN or phone numbers.
+- Page numbers and watermark: Add page numbers, a text watermark, or both, to every page.
 - Compress PDF: Shrink PDF size with lossless cleanup or strong image re-compression.
 - PDF to Images: Render PDF pages to PNG, JPEG, or WebP images at up to 2x scale.
 - Images to PDF: Turn JPG, PNG, and WebP photos or scans into one clean PDF.
 - Extract text from PDF: Copy the text of a PDF into plain text you can edit and save.
 - Extract images from PDF: Save the photos and pictures inside a PDF as image files.
+- Scanned PDF to fields (OCR): Read scanned PDFs with OCR and pull out GSTIN, PAN, IFSC, dates and amounts.
+- Summarize PDF and ask questions: Get an instant offline summary, then ask questions about the PDF.
 - Protect PDF: Add a password to a PDF with strong AES-256 encryption.
 - Unlock PDF: Remove the password from a PDF you are allowed to open.
 - Invoice generator: Create GST-ready invoices with your logo and download them as PDF.

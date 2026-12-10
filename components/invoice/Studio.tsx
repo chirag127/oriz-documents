@@ -20,6 +20,8 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
+import type { DraftLine } from '@/lib/invoice/draft';
+import { detectGstMode, parseGstin, searchHsnSac } from '@/lib/invoice/gst';
 import {
   blankItem,
   CURRENCIES,
@@ -38,7 +40,7 @@ import {
 } from '@/lib/invoice/invoice';
 import { usePersistentState } from '@/lib/invoice/usePersistentState';
 import { downloadBlob } from '@/lib/pdf/browser';
-import { AiDraft, type DraftKind } from './AiDraft';
+import { AiDraft } from './AiDraft';
 import { Receipt } from './Receipt';
 import './invoice-print.css';
 
@@ -188,25 +190,23 @@ export function Studio() {
     patch(() => createSeedDoc());
   };
 
-  const handleAiAccept = (text: string, kind: DraftKind) => {
-    if (kind === 'terms') {
-      setMeta('terms', text);
-      return;
-    }
+  const handleAddDraftLines = (lines: readonly DraftLine[]) => {
     patch((d) => {
-      const emptyIndex = d.items.findIndex((item) => item.description.trim() === '');
-      if (emptyIndex >= 0) {
-        return {
-          ...d,
-          items: d.items.map((item, idx) => (idx === emptyIndex ? { ...item, description: text } : item)),
-        };
-      }
-      return {
-        ...d,
-        items: [...d.items, { ...blankItem(), description: text }],
-      };
+      const kept = d.items.filter((item) => item.description.trim() !== '' || item.rate > 0);
+      const added = lines.map((line) => ({
+        ...blankItem(),
+        description: line.description,
+        qty: line.qty,
+        rate: line.rate,
+        hsn: line.hsn,
+      }));
+      return { ...d, items: [...kept, ...added] };
     });
   };
+
+  const fromGst = parseGstin(from.gstin);
+  const toGst = parseGstin(to.gstin);
+  const suggestedMode = detectGstMode(from.gstin, to.gstin);
 
   const cur = meta.currency;
   const isGst = meta.gstMode !== 'none';
@@ -302,6 +302,18 @@ export function Studio() {
                   ))}
                 </div>
                 <p className="text-xs text-muted-foreground">Intra-state = CGST+SGST. Inter-state = IGST.</p>
+                {suggestedMode && suggestedMode !== meta.gstMode && (
+                  <p className="text-xs" role="status">
+                    The GSTINs are {suggestedMode === 'intra' ? 'in the same state' : 'in different states'}.{' '}
+                    <button
+                      type="button"
+                      className="font-medium underline"
+                      onClick={() => setMeta('gstMode', suggestedMode)}
+                    >
+                      Use {suggestedMode === 'intra' ? 'CGST+SGST' : 'IGST'}
+                    </button>
+                  </p>
+                )}
               </fieldset>
             </div>
           </section>
@@ -377,7 +389,20 @@ export function Studio() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="f-gstin">GSTIN</Label>
-                <Input id="f-gstin" value={from.gstin} onChange={(e) => setFrom('gstin', e.target.value)} />
+                <Input
+                  id="f-gstin"
+                  value={from.gstin}
+                  aria-invalid={from.gstin.trim() !== '' && !fromGst.valid}
+                  aria-describedby="f-gstin-hint"
+                  onChange={(e) => setFrom('gstin', e.target.value.toUpperCase())}
+                />
+                <p id="f-gstin-hint" className="text-xs text-muted-foreground">
+                  {from.gstin.trim() === ''
+                    ? 'Optional. 15 characters.'
+                    : fromGst.valid
+                      ? `Valid: ${fromGst.stateName}`
+                      : fromGst.reason}
+                </p>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="f-email">Email</Label>
@@ -425,7 +450,20 @@ export function Studio() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="t-gstin">GSTIN</Label>
-                <Input id="t-gstin" value={to.gstin} onChange={(e) => setTo('gstin', e.target.value)} />
+                <Input
+                  id="t-gstin"
+                  value={to.gstin}
+                  aria-invalid={to.gstin.trim() !== '' && !toGst.valid}
+                  aria-describedby="t-gstin-hint"
+                  onChange={(e) => setTo('gstin', e.target.value.toUpperCase())}
+                />
+                <p id="t-gstin-hint" className="text-xs text-muted-foreground">
+                  {to.gstin.trim() === ''
+                    ? 'Optional. 15 characters.'
+                    : toGst.valid
+                      ? `Valid: ${toGst.stateName}`
+                      : toGst.reason}
+                </p>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="t-email">Email</Label>
@@ -485,6 +523,39 @@ export function Studio() {
                           onChange={(e) => updateItem(it.id, 'description', e.target.value)}
                           placeholder="Service or product"
                         />
+                      </div>
+                      <div className="w-32 space-y-1">
+                        <Label htmlFor={`item-hsn-${it.id}`}>HSN/SAC</Label>
+                        <Input
+                          id={`item-hsn-${it.id}`}
+                          list={`item-hsn-list-${it.id}`}
+                          inputMode="numeric"
+                          className="font-mono"
+                          value={it.hsn ?? ''}
+                          onChange={(e) => {
+                            const code = e.target.value.replace(/\D/g, '').slice(0, 8);
+                            const match = searchHsnSac(code, 1)[0];
+                            patch((d) => ({
+                              ...d,
+                              items: d.items.map((row) =>
+                                row.id === it.id
+                                  ? {
+                                      ...row,
+                                      hsn: code,
+                                      taxPct: match && match.code === code ? match.taxPct : row.taxPct,
+                                    }
+                                  : row,
+                              ),
+                            }));
+                          }}
+                        />
+                        <datalist id={`item-hsn-list-${it.id}`}>
+                          {searchHsnSac(it.hsn || it.description, 8).map((entry) => (
+                            <option key={entry.code} value={entry.code}>
+                              {`${entry.description} (${entry.taxPct}%)`}
+                            </option>
+                          ))}
+                        </datalist>
                       </div>
                       <Button
                         type="button"
@@ -615,7 +686,16 @@ export function Studio() {
                 rows={2}
                 value={meta.notes}
                 onChange={(e) => setMeta('notes', e.target.value)}
-                placeholder="Bank details, UPI ID, or PO reference"
+                placeholder="Bank details or PO reference"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="upi-id">UPI ID for a payment QR (INR only)</Label>
+              <Input
+                id="upi-id"
+                value={meta.upiId ?? ''}
+                placeholder="yourname@okhdfcbank"
+                onChange={(e) => setMeta('upiId', e.target.value.trim())}
               />
             </div>
             <div className="space-y-1.5">
@@ -632,7 +712,8 @@ export function Studio() {
                 .map((i) => i.description)
                 .filter(Boolean)
                 .join(', ')} for ${to.name || 'a client'}`}
-              onAccept={handleAiAccept}
+              onAddLines={handleAddDraftLines}
+              onTerms={(text) => setMeta('terms', text)}
             />
           </section>
         </CardContent>
