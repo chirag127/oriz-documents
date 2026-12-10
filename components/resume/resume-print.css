@@ -1,0 +1,250 @@
+/* Resume paper sheet, the four templates, and print rules.
+   The sheet is always white paper with dark ink, in light and dark mode, so the preview matches the PDF.
+   Only system font stacks are used (no web fonts). */
+
+.resume-sheet {
+  --sheet-accent: #b3541e;
+  box-sizing: border-box;
+  background: #fff;
+  color: #1a1a1a;
+  width: 100%;
+  max-width: 794px; /* A4 at 96 dpi */
+  margin: 0 auto;
+  padding: 48px 56px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.22);
+  font-size: 12.5px;
+  line-height: 1.42;
+  text-align: left;
+}
+.resume-sheet h2,
+.resume-sheet h3 {
+  color: inherit;
+  font-weight: 700;
+}
+.resume-sheet p,
+.resume-sheet ul {
+  margin: 0;
+}
+
+.resume-sheet .r-name {
+  font-size: 26px;
+  line-height: 1.15;
+  margin: 0;
+}
+.resume-sheet .r-title {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  margin: 2px 0 0;
+}
+.resume-sheet .r-contact {
+  font-size: 11px;
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.resume-sheet .r-sep {
+  color: #777;
+}
+.resume-sheet .r-summary {
+  margin: 12px 0 0;
+}
+.resume-sheet .r-section {
+  margin-top: 18px;
+  break-inside: auto;
+}
+.resume-sheet .r-section-title {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  margin: 0 0 8px;
+  padding-bottom: 3px;
+}
+.resume-sheet .r-item {
+  margin-bottom: 12px;
+  break-inside: avoid;
+}
+.resume-sheet .r-item:last-child {
+  margin-bottom: 0;
+}
+.resume-sheet .r-item-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+}
+.resume-sheet .r-item-title {
+  font-weight: 700;
+}
+.resume-sheet .r-item-sub {
+  font-style: italic;
+}
+.resume-sheet .r-item-dates {
+  font-size: 11px;
+  white-space: nowrap;
+  color: #555;
+}
+.resume-sheet .r-bullets {
+  margin: 5px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+}
+.resume-sheet .r-bullets li {
+  margin-bottom: 3px;
+}
+.resume-sheet .r-skills {
+  display: grid;
+  gap: 4px;
+}
+.resume-sheet .r-skill-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 8px;
+}
+
+/* Template: ledger (editorial serif masthead) */
+.resume-sheet--ledger {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+.resume-sheet--ledger .r-name,
+.resume-sheet--ledger .r-title {
+  font-family: Georgia, "Times New Roman", serif;
+}
+.resume-sheet--ledger .r-name {
+  font-weight: 600;
+}
+.resume-sheet--ledger .r-masthead {
+  border-bottom: 3px double var(--sheet-accent);
+  padding-bottom: 10px;
+}
+.resume-sheet--ledger .r-title {
+  color: var(--sheet-accent);
+  font-style: italic;
+}
+.resume-sheet--ledger .r-section-title {
+  border-bottom: 1px solid #ccc;
+  color: var(--sheet-accent);
+}
+
+/* Template: compact (dense one page) */
+.resume-sheet--compact {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11.5px;
+  line-height: 1.32;
+  padding: 36px 44px;
+}
+.resume-sheet--compact .r-name {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.resume-sheet--compact .r-section {
+  margin-top: 12px;
+}
+.resume-sheet--compact .r-item {
+  margin-bottom: 8px;
+}
+.resume-sheet--compact .r-section-title {
+  color: var(--sheet-accent);
+  border-bottom: 2px solid var(--sheet-accent);
+}
+
+/* Template: modern (accent masthead band, side rules) */
+.resume-sheet--modern {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+.resume-sheet--modern .r-masthead {
+  background: var(--sheet-accent);
+  color: #fff;
+  margin: -48px -56px 18px;
+  padding: 32px 56px;
+}
+.resume-sheet--modern .r-masthead .r-title,
+.resume-sheet--modern .r-masthead .r-contact,
+.resume-sheet--modern .r-masthead .r-sep {
+  color: rgb(255 255 255 / 0.92);
+}
+.resume-sheet--modern .r-section-title {
+  color: var(--sheet-accent);
+}
+.resume-sheet--modern .r-section {
+  border-left: 3px solid var(--sheet-accent);
+  padding-left: 12px;
+}
+
+/* Template: classic (centred serif) */
+.resume-sheet--classic {
+  font-family: Georgia, "Times New Roman", Times, serif;
+}
+.resume-sheet--classic .r-masthead {
+  text-align: center;
+  border-bottom: 1px solid #333;
+  padding-bottom: 8px;
+}
+.resume-sheet--classic .r-contact {
+  justify-content: center;
+}
+.resume-sheet--classic .r-section-title {
+  text-align: center;
+  border-bottom: 1px solid #999;
+}
+
+@media screen and (max-width: 640px) {
+  .resume-sheet {
+    padding: 28px 24px;
+  }
+  .resume-sheet--modern .r-masthead {
+    margin: -28px -24px 18px;
+    padding: 24px;
+  }
+  .resume-sheet .r-skill-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+/* Print: only the resume sheet. Everything else on the page carries the no-print class. */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  body:has(#resume-print-root) {
+    background: #fff !important;
+  }
+  body:has(#resume-print-root) #main-content {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .resume-layout {
+    display: block !important;
+  }
+  .resume-preview-pane,
+  .resume-preview-scroll {
+    position: static !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+  .resume-preview-label {
+    display: none !important;
+  }
+  .resume-sheet {
+    box-shadow: none;
+    max-width: none;
+    width: auto;
+    padding: 0;
+    margin: 0;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .resume-sheet--modern .r-masthead {
+    margin: 0 0 18px;
+    padding: 18px 20px;
+  }
+}

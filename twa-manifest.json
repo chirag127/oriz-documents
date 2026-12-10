@@ -1,0 +1,58 @@
+{
+  "packageId": "in.oriz.documents",
+  "host": "oriz.in",
+  "name": "Oriz Documents",
+  "launcherName": "Oriz Docs",
+  "display": "standalone",
+  "orientation": "default",
+  "themeColor": "#171717",
+  "themeColorDark": "#171717",
+  "navigationColor": "#171717",
+  "navigationColorDark": "#171717",
+  "navigationDividerColor": "#171717",
+  "navigationDividerColorDark": "#171717",
+  "backgroundColor": "#ffffff",
+  "enableNotifications": false,
+  "startUrl": "/pdf/",
+  "iconUrl": "https://oriz.in/pdf/icons/pwa-512.png",
+  "maskableIconUrl": "https://oriz.in/pdf/icons/pwa-512-maskable.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "android"
+  },
+  "appVersionName": "0.1.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "PDF tools",
+      "shortName": "PDF",
+      "url": "/pdf/",
+      "chosenIconUrl": "https://oriz.in/pdf/icons/pwa-192.png"
+    },
+    {
+      "name": "Invoice generator",
+      "shortName": "Invoice",
+      "url": "/invoice/",
+      "chosenIconUrl": "https://oriz.in/pdf/icons/pwa-192.png"
+    },
+    {
+      "name": "ATS resume builder",
+      "shortName": "Resume",
+      "url": "/resume/",
+      "chosenIconUrl": "https://oriz.in/pdf/icons/pwa-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://oriz.in/pdf/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://oriz.in/",
+  "minSdkVersion": 21
+}

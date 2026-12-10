@@ -1,0 +1,68 @@
+/* Print rules for A4 invoice output. Screen styling comes from Tailwind and shadcn/ui. */
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    color-scheme: light !important;
+  }
+
+  main#main-content {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .invoice-studio {
+    display: block !important;
+  }
+
+  .invoice-preview-wrap {
+    position: static !important;
+  }
+
+  .invoice-sheet {
+    background: #ffffff !important;
+    color: #111111 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  .invoice-sheet [data-print-muted] {
+    color: #4b5563 !important;
+  }
+
+  .invoice-sheet [data-print-border] {
+    border-color: #d1d5db !important;
+  }
+
+  .invoice-sheet [data-print-thead] {
+    background: #111827 !important;
+    color: #ffffff !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .invoice-sheet table {
+    page-break-inside: auto;
+  }
+
+  .invoice-sheet thead {
+    display: table-header-group;
+  }
+
+  .invoice-sheet tr,
+  .invoice-sheet [data-print-avoid-break] {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

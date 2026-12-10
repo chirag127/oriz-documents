@@ -1,0 +1,58 @@
+{
+  "id": "/pdf/",
+  "name": "Oriz Documents",
+  "short_name": "Oriz Docs",
+  "description": "Free browser-only PDF tools, invoice generator, and ATS resume builder. Files stay on your device.",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "start_url": "/pdf/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#171717",
+  "categories": ["productivity", "business", "utilities"],
+  "icons": [
+    {
+      "src": "/pdf/icons/pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pdf/icons/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pdf/icons/pwa-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "PDF tools",
+      "short_name": "PDF",
+      "description": "Merge, split, compress, convert and protect PDF files.",
+      "url": "/pdf/",
+      "icons": [{ "src": "/pdf/icons/pwa-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Invoice generator",
+      "short_name": "Invoice",
+      "description": "Create GST-ready invoices and download them as PDF.",
+      "url": "/invoice/",
+      "icons": [{ "src": "/pdf/icons/pwa-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "ATS resume builder",
+      "short_name": "Resume",
+      "description": "Build an ATS-friendly resume and download it as PDF.",
+      "url": "/resume/",
+      "icons": [{ "src": "/pdf/icons/pwa-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

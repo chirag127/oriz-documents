@@ -1,0 +1,59 @@
+{
+  "name": "oriz-documents",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Free browser-only document tools on oriz.in: PDF tools, invoice generator, and ATS resume builder.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "scripts": {
+    "dev": "node scripts/copy-assets.ts && next dev --webpack",
+    "build": "node scripts/copy-assets.ts && next build --webpack && node scripts/postbuild.ts",
+    "preview": "node scripts/serve-out.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check:budget": "node scripts/check-budget.ts",
+    "store:listing": "node scripts/store-listing.ts",
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@cantoo/pdf-lib": "2.11.1",
+    "@chirag127/layout": "file:./vendor/chirag127-layout-0.1.0.tgz",
+    "@neslinesli93/qpdf-wasm": "0.3.1",
+    "@serwist/next": "9.6.0",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "fflate": "0.8.4",
+    "lucide-react": "1.89.0",
+    "next": "16.5.1",
+    "pdfjs-dist": "6.5.438",
+    "radix-ui": "1.8.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "serwist": "9.6.0",
+    "tailwind-merge": "3.7.3",
+    "tw-animate-css": "1.4.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.10",
+    "@playwright/test": "1.65.2",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "happy-dom": "21.0.4",
+    "shadcn": "4.24.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2",
+    "wrangler": "4.173.0"
+  }
+}
