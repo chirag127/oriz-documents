@@ -12,7 +12,7 @@ const SYS =
 export async function rewriteBullet(bullet: string, signal?: AbortSignal): Promise<string> {
   const out = await complete(
     `Rewrite this resume bullet to be stronger and quantified. Keep it one line:\n\n${bullet}`,
-    { system: SYS, signal, temperature: 0.6 },
+    { system: SYS, signal, temperature: 0.6, feature: 'resume-rewrite' },
   );
   return clean(out);
 }
@@ -27,7 +27,7 @@ export async function tailorBullet(
     `Job description:\n${jobDescription.slice(0, 2000)}\n\n` +
       'Rewrite this resume bullet so it aligns with the job above, ' +
       `weaving in relevant keywords truthfully. One line:\n\n${bullet}`,
-    { system: SYS, signal, temperature: 0.6 },
+    { system: SYS, signal, temperature: 0.6, feature: 'resume-tailor' },
   );
   return clean(out);
 }
@@ -38,7 +38,7 @@ export async function draftSummary(title: string, bullets: string[], signal?: Ab
     `Write a 2-3 sentence professional summary for a "${title}". ` +
       `Base it on these highlights:\n- ${bullets.slice(0, 6).join('\n- ')}\n` +
       'Third person implied, no "I". Quantify where possible.',
-    { system: SYS, signal, temperature: 0.7 },
+    { system: SYS, signal, temperature: 0.7, feature: 'resume-summary' },
   );
   return clean(out);
 }

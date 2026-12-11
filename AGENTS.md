@@ -50,7 +50,9 @@ Each command exits non-zero on failure.
 
 ## Architecture phases
 
-- The shell uses `@chirag127/layout` from `oriz-kit`, installed from `vendor/chirag127-layout-0.1.0.tgz` (a `file:` dependency) until the package is on npm. Header: global oriz.in sections. Sidebar: PDF tool groups, Invoice, Resume. Nothing is sticky.
+- The shell uses `@chirag127/layout` from `oriz-kit`, installed from `vendor/chirag127-layout-0.2.0.tgz` (a `file:` dependency) until the package is on npm. Header: global oriz.in sections and the settings gear (`https://oriz.in/settings/`). Sidebar: PDF tool groups, Invoice, Resume; it collapses to a 56 px rail and peeks on hover or focus. Nothing is sticky.
+- `vendor/` holds every oriz-kit tarball at kit HEAD (oz-ai 3.0.0, ai-settings 0.2.0, layout 0.2.0, ads, auth, consent, seo, sync, telegram). Delete `.next` before building after a tarball change.
+- Every AI call passes a `feature` id from `lib/ai-features.ts`. Each feature has the privacy floor `no-log` (files, personal and money details), so `lib/ai.ts` `resolvePrivacy()` never sends them to tiers that may log prompts.
 - `components/shell/SiteShell.tsx` builds the sidebar from `lib/pdf/registry.ts` on the server; `DocsShell.tsx` is the client wrapper.
 - To update the shell: run `pnpm pack --pack-destination <this repo>/vendor` in `oriz-kit/packages/layout`, then `pnpm install`.
 - `lib/seo.ts` and `lib/ai.ts` are still local modules. They are written to be swapped for `@chirag127/seo` and `@chirag127/oz-ai` without changing pages.

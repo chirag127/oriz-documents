@@ -45,7 +45,7 @@ generated:
 
 ## Phase A shell, phase B kit
 
-- The shell is `@chirag127/layout` (oriz-kit), installed from `vendor/chirag127-layout-0.1.0.tgz`. `components/shell/SiteShell.tsx` builds the sidebar nav (PDF groups, Invoice, Resume) from `lib/pdf/registry.ts` on the server and passes it to the client wrapper `DocsShell.tsx`.
+- The shell is `@chirag127/layout` (oriz-kit), installed from `vendor/chirag127-layout-0.2.0.tgz` (collapsible sidebar rail with hover and focus peek, settings gear to `https://oriz.in/settings/`). `components/shell/SiteShell.tsx` builds the sidebar nav (PDF groups, Invoice, Resume) from `lib/pdf/registry.ts` on the server and passes it to the client wrapper `DocsShell.tsx`.
 - The header shows the global oriz.in sections; the sidebar is hidden below 1024px, where a drawer opens from the header menu button. Header and sidebar are not sticky.
 - The main element id is `main-content`; the invoice and resume print CSS target it. Print hides the kit header, sidebar and footer through `.oriz-shell` rules in `app/globals.css`.
 - `lib/seo.ts` is still local. `lib/ai.ts` wraps the shared `@chirag127/ai-settings` store and `@chirag127/oz-ai` client (`getSharedAiClient`); tests can still inject an adapter with `setAiAdapter`.

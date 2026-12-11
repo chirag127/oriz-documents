@@ -53,7 +53,9 @@ generated:
 
 ## Round 21 update (2026-12-11)
 
-- Kit tarballs re-vendored from `oriz-kit/.tarballs`: `@chirag127/layout` (header without AI section, settings gear), `@chirag127/oz-ai` 2.0.0 and `@chirag127/ai-settings` 0.1.0. `pnpm-workspace.yaml` overrides `@chirag127/oz-ai` to the vendored tarball because ai-settings depends on it and it is not on npm yet.
+- Kit tarballs re-vendored from `oriz-kit/.tarballs`. `pnpm-workspace.yaml` overrides `@chirag127/oz-ai` to the vendored tarball because ai-settings depends on it and it is not on npm yet.
+- 2026-12-11 (kit HEAD 83c9487): `@chirag127/oz-ai` 3.0.0 (default chain g4f auto first, then the other g4f tiers, Pollinations, GrexLabs, Chrome AI, WebLLM, BYOK), `@chirag127/ai-settings` 0.2.0 (schema 2) and `@chirag127/layout` 0.2.0 (collapsible sidebar, Base UI tooltips). The ads, auth, consent, seo, sync and telegram tarballs are vendored too so `vendor/` matches the kit.
+- AI privacy: every feature in `lib/ai-features.ts` has the floor `no-log`, because each one sends PDF text, resume details or invoice money details. `resolvePrivacy()` in `lib/ai.ts` takes the strictest of the floor, the user's per-feature choice (`privacyFor`) and any explicit option. So the gpt4free tiers and GrexLabs never get these prompts; Pollinations, on-device AI and the user's own keys can. This app has no settings page; the shared panel lives at `oriz.in/settings/`, and `AI_FEATURES` is the list to pass to its `features` prop.
 - Local shadcn primitives moved from radix-ui to `@base-ui/react` 1.9.0 (`useRender` + `mergeProps` replace `asChild`).
 - AI runs only through `LazyAiAssist` (next/dynamic) so oz-ai stays out of first-load JS. Every AI feature has a no-AI path: TextRank summary, keyword passage search, regex field extraction, offline ATS keyword match.
 - Six new PDF tools: sign, fill forms, redact, page numbers and watermark, OCR to fields, summary and Q&A. Redaction rasterizes only the redacted pages so hidden text is removed, not covered.

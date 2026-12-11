@@ -248,6 +248,7 @@ export function Builder() {
           />
           <div className="flex flex-wrap items-center gap-2">
             <LazyAiAssist
+              feature="resume-summary"
               label="Draft summary with AI"
               instruction={SUMMARY_INSTRUCTION}
               value={summaryInput}
@@ -323,12 +324,14 @@ export function Builder() {
                         />
                         <div className="flex flex-col gap-1" data-bullet-key={key}>
                           <LazyAiAssist
+                            feature="resume-rewrite"
                             label="Rewrite"
                             instruction={REWRITE_INSTRUCTION}
                             value={b}
                             onFill={(out) => editBullet('experience', e.id, i, out)}
                           />
                           <LazyAiAssist
+                            feature="resume-tailor"
                             label="Tailor"
                             instruction={TAILOR_INSTRUCTION}
                             value={

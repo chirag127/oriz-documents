@@ -1,10 +1,19 @@
 // Shared client-side AI adapter powered by @chirag127/oz-ai and @chirag127/ai-settings.
 // Keeps the shared localStorage settings store (order, enabled tiers, BYOK keys, usage meter)
 // and allows tests to inject a custom adapter via setAiAdapter().
-import { type AiSettingsStore, createAiSettingsStore, createSettingsClient } from '@chirag127/ai-settings';
+import {
+  type AiSettingsStore,
+  createAiSettingsStore,
+  createSettingsClient,
+  privacyFor,
+  strictestPrivacy,
+} from '@chirag127/ai-settings';
 import type { AiClient, ChatMessage, Privacy } from '@chirag127/oz-ai';
+import { type AiFeatureId, aiFeatureFloor } from '@/lib/ai-features';
 
 export interface AiChatOptions {
+  /** The app feature, for the user's privacy choice and the app's floor (see lib/ai-features.ts). */
+  readonly feature?: AiFeatureId;
   readonly model?: string;
   readonly temperature?: number;
   readonly maxTokens?: number;
@@ -59,6 +68,17 @@ export function getSharedAiClient(): AiClient {
   return sharedClient;
 }
 
+/**
+ * The privacy level for a request: the strictest of the explicit option, the user's choice for the feature
+ * and the app's floor. Without a feature the floor is 'no-log', because every AI input here holds file
+ * contents, personal details or money details.
+ */
+export function resolvePrivacy(feature: AiFeatureId | undefined, explicit?: Privacy): Privacy {
+  const settings = getSharedAiStore().get();
+  const featureLevel = feature ? privacyFor(settings, feature, aiFeatureFloor(feature)) : 'no-log';
+  return strictestPrivacy(featureLevel, explicit);
+}
+
 function toOzMessages(messages: readonly AiMessage[], system?: string): ChatMessage[] {
   const out: ChatMessage[] = [];
   if (system) out.push({ role: 'system', content: system });
@@ -76,7 +96,7 @@ export async function complete(prompt: string, options: AiChatOptions = {}): Pro
   const stream = getSharedAiClient().chat({
     messages,
     signal: options.signal,
-    privacy: options.privacy,
+    privacy: resolvePrivacy(options.feature, options.privacy),
     english: options.english,
     maxTokens: options.maxTokens,
   });
@@ -91,7 +111,7 @@ export async function chat(messages: readonly AiMessage[], options: AiChatOption
   const stream = getSharedAiClient().chat({
     messages: ozMessages,
     signal: options.signal,
-    privacy: options.privacy,
+    privacy: resolvePrivacy(options.feature, options.privacy),
     english: options.english,
     maxTokens: options.maxTokens,
   });

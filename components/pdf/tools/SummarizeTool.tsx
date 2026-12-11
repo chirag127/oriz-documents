@@ -104,6 +104,7 @@ export default function SummarizeTool() {
           </p>
           <div className="space-y-2 border-t pt-3">
             <LazyAiAssist
+              feature="pdf-summary"
               label="AI summary"
               instruction="You summarize documents accurately and concisely."
               value={buildSummaryPrompt(fullText)}
@@ -157,6 +158,7 @@ export default function SummarizeTool() {
           {asked && (
             <div className="space-y-2">
               <LazyAiAssist
+                feature="pdf-qa"
                 label="Answer with AI"
                 instruction="Answer only from the given PDF excerpts and cite page numbers."
                 value={buildQaPrompt(pages, asked)}

@@ -103,6 +103,7 @@ export function AiPanel({ data, jobDescription, onJobDescriptionChange }: AiPane
             <Label htmlFor={letterId}>Cover letter draft</Label>
             <div className="flex flex-wrap items-center gap-2">
               <LazyAiAssist
+                feature="cover-letter"
                 label="Draft cover letter with AI"
                 instruction={COVER_LETTER_INSTRUCTION}
                 value={coverLetterInput(data, jobDescription)}

@@ -54,6 +54,7 @@ export function AiDraft({ onAddLines, onTerms, context }: AiDraftProps) {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <LazyAiAssist
+          feature="invoice-lines"
           label="Draft line items"
           instruction={LINES_INSTRUCTION}
           value={description}
@@ -63,6 +64,7 @@ export function AiDraft({ onAddLines, onTerms, context }: AiDraftProps) {
           }}
         />
         <LazyAiAssist
+          feature="invoice-terms"
           label="Draft payment terms"
           instruction={TERMS_INSTRUCTION}
           value={description.trim() || context}
